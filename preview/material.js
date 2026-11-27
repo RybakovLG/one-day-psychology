@@ -116,7 +116,7 @@
     textSize: () => load("text-size", 2),
     saveTextSize: index => save("text-size", index),
     showTipOnLaunch: () => false,
-    appVersion: () => "1.5",
+    appVersion: () => "1.6",
     acceptAnswer(index) {
       progress.passed |= 1 << index;
       saveProgress();

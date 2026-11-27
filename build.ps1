@@ -3,26 +3,38 @@ param(
     [Parameter(Mandatory)][string]$AndroidJar,
     [Parameter(Mandatory)][string]$BuildTools,
     [string]$AdminConfig,
+    [switch]$ReleasePreset,
     [string]$Python,
     [string]$Output = (Join-Path $PSScriptRoot 'one-day-psychology.apk')
 )
 
 $ErrorActionPreference = 'Stop'
-if (!$AdminConfig) {
+if ($ReleasePreset -and $AdminConfig) { throw 'Выбери либо файл админ-панели, либо пресет релиза.' }
+if (!$AdminConfig -and !$ReleasePreset) {
     $downloadPath = Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads'
     $candidates = Get-ChildItem -LiteralPath $PSScriptRoot, $downloadPath -File -Filter 'one-day-psychology-admin*.json' -ErrorAction SilentlyContinue |
         Where-Object { $_.Name -match '^one-day-psychology-admin(?: \(\d+\))?\.json$' } |
         Sort-Object LastWriteTime -Descending
     $AdminConfig = $candidates | Select-Object -First 1 -ExpandProperty FullName
 }
-if (!$AdminConfig) { throw 'В админ-панели нажми «Сохранить для сборки». Файл настроек ещё не найден.' }
-$archive = Get-Content -LiteralPath $AdminConfig -Raw -Encoding UTF8 | ConvertFrom-Json
-$versions = @($archive.versions)
-$selected = @($versions | Where-Object { $_.id -eq $archive.active })
-if ($archive.schema -ne 1 -or $versions.Count -gt 3 -or $archive.active -notin 1..3 -or $selected.Count -ne 1) {
-    throw 'В файле настроек должна быть выбрана одна из трёх версий.'
+if ($AdminConfig) {
+    $archive = Get-Content -LiteralPath $AdminConfig -Raw -Encoding UTF8 | ConvertFrom-Json
+    $versions = @($archive.versions)
+    $selected = @($versions | Where-Object { $_.id -eq $archive.active })
+    if ($archive.schema -ne 1 -or $versions.Count -gt 3 -or $archive.active -notin 1..3 -or $selected.Count -ne 1) {
+        throw 'В файле настроек должна быть выбрана одна из трёх версий.'
+    }
+    $selected = $selected[0]
+    $profileName = $selected.name
+} else {
+    $releasePath = Join-Path $PSScriptRoot 'assets/experience-preset.js'
+    $release = Get-Content -LiteralPath $releasePath -Raw -Encoding UTF8
+    if ($release -notmatch '(?s)\bconst releaseExperience\s*=\s*(\{.*\})\s*;\s*$') {
+        throw 'Профиль релиза ещё не задан. В админ-панели нажми «Сохранить для сборки».'
+    }
+    $selected = $Matches[1] | ConvertFrom-Json
+    $profileName = 'Профиль релиза'
 }
-$selected = $selected[0]
 $appearance = $selected.appearance
 if (!$selected.launch -or !$selected.camera -or @($appearance.colors).Count -ne 7 -or
     $appearance.format -notin @('avif', 'webp', 'jpg', 'png') -or
@@ -57,7 +69,8 @@ try {
     Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'assets') -Force |
         Where-Object { $_.Name -notmatch '^day-[1-7]\.(?:png|avif)$' -and $_.Name -ne 'experience-preset.js' } |
         Copy-Item -Destination $runtimeAssets -Recurse
-    $presetJson = $selected | ConvertTo-Json -Depth 12 -Compress
+    $preset = [ordered]@{ launch = $selected.launch; camera = $selected.camera; appearance = $appearance }
+    $presetJson = $preset | ConvertTo-Json -Depth 12 -Compress
     [IO.File]::WriteAllText((Join-Path $runtimeAssets 'experience-preset.js'), "const releaseExperience = $presetJson;", [Text.UTF8Encoding]::new($false))
     $sourceAssets = Join-Path $PSScriptRoot 'assets'
     if ($appearance.format -eq 'png' -or ($appearance.format -eq 'avif' -and $appearance.quality -eq 80)) {
@@ -91,7 +104,7 @@ try {
     Invoke-Checked $java @('-jar', $signer, 'sign', '--ks', $keystore, '--ks-key-alias', 'personal',
         '--ks-pass', 'pass:android', '--v4-signing-enabled', 'false', '--out', $outputPath, $aligned)
     Invoke-Checked $java @('-jar', $signer, 'verify', '--verbose', $outputPath)
-    Write-Output ('Профиль сборки: ' + $selected.name)
+    Write-Output ('Профиль сборки: ' + $profileName)
     Write-Output $outputPath
 } finally {
     $resolved = (Resolve-Path -LiteralPath $sdkWork).Path
