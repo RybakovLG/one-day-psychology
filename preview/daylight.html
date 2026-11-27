@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Светлый · Психология на день</title>
+<style>
+  @font-face { font-family: Manrope; src: url(fonts/manrope.ttf) format("truetype"); font-weight: 200 800; font-display: swap; }
+  @font-face { font-family: "Golos Text"; src: url(fonts/golostext.ttf) format("truetype"); font-weight: 400 900; font-display: swap; }
+  @font-face { font-family: Nunito; src: url(fonts/nunito.ttf) format("truetype"); font-weight: 200 1000; font-display: swap; }
+  @font-face { font-family: Lora; src: url(fonts/lora.ttf) format("truetype"); font-weight: 400 700; font-display: swap; }
+  @font-face { font-family: Literata; src: url(fonts/literata.ttf) format("truetype"); font-weight: 200 900; font-display: swap; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #eef0f2; color: #243141; font: 16px/1.5 system-ui, sans-serif; }
+  h1, h2, h3, p { margin: 0; }
+  button, select, input { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent, #426483); outline-offset: 3px; }
+  button, select { color: inherit; }
+  .preview { max-width: 1136px; margin: auto; padding: 19px; }
+  .preview-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 16px; }
+  .preview-nav h1 { font-size: 17px; margin-right: auto; }
+  .preview-nav button { background: transparent; border: 1px solid transparent; border-radius: 999px; padding: 7px 12px; }
+  .preview-nav button[aria-pressed=true] { background: #fff; border-color: #ccd4dc; }
+  .preview-content { display: grid; grid-template-columns: minmax(0, 402px) minmax(0, 250px); justify-content: center; gap: 19px; align-items: start; }
+  .phone {
+    --scale: 1;
+    background: var(--background); color: #23303a;
+    font: 400 calc(16px * var(--scale))/1.65 var(--reading-font, Literata), Georgia, serif;
+    border-radius: 19px; overflow: hidden; min-height: 610px;
+  }
+  .app-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 17px 0; }
+  .app-header button {
+    color: var(--accent); background: var(--wash); border: 0; border-radius: 999px;
+    padding: 7px 12px; min-width: 44px; min-height: 44px; font-size: 14px; font-weight: 700;
+  }
+  .app-header button[aria-expanded=true] { background: var(--button); }
+  .page { padding: 14px 21px 23px; }
+  .headline { font-size: calc(28px * var(--scale)); line-height: 1.16; font-weight: 700; overflow-wrap: anywhere; }
+  .cover { display: block; width: 100%; aspect-ratio: 1.9; object-fit: cover; object-position: 50% 50%; border-radius: 15px; order: -1; }
+  .reading { display: flex; flex-direction: column; gap: 12px; }
+  .definition { color: var(--accent); font-weight: 600; }
+  .reading-section { display: grid; gap: .7em; }
+  .reading-section h3 { margin-top: .3em; font-size: 1.16em; line-height: 1.28; }
+  .reflection { padding: 10px 13px; border-radius: 13px; background: var(--wash); }
+  .reflection b { display: block; margin-bottom: 3px; }
+  .read { color: var(--accent); background: var(--button); border: 0; padding: 9px 15px; border-radius: 999px; min-height: 46px; font-weight: 750; }
+  .question { margin-bottom: 16px; }
+  .quiz-step { margin-bottom: 10px; color: var(--accent); font: 600 13px/1.3 system-ui, sans-serif; }
+  .quiz-next { width: 100%; margin-top: 15px; }
+  .answer, .topic {
+    display: block; width: 100%; color: #23303a; background: var(--wash); text-align: left;
+    border: 1px solid transparent; padding: 10px 15px; margin-bottom: 8px; border-radius: 15px; min-height: 44px;
+  }
+  .answer[aria-pressed=true] { background: var(--button); border-color: var(--accent); }
+  .answer:disabled { cursor: default; color: #23303a; }
+  .hint { margin-top: 12px; color: var(--accent); }
+  .hint:empty { margin: 0; }
+  .topics-title { margin-bottom: 15px; }
+  .waiting p { margin-top: 12px; }
+  .settings { margin: 10px 17px 0; padding: 11px 14px; border-radius: 15px; background: var(--wash); }
+  .settings label { display: flex; justify-content: space-between; gap: 10px; margin-top: 7px; font-weight: 650; }
+  .settings input { width: 100%; accent-color: var(--accent); margin: 7px 0 0; }
+  .settings select, .preview-controls select { width: 100%; min-height: 40px; margin-top: 4px; padding: 4px 8px; border: 1px solid #c2cbd2; border-radius: 9px; background: #fff; }
+  .preview-controls { background: #fff; border-radius: 13px; padding: 13px; }
+  .preview-controls label { display: block; font-size: 14px; font-weight: 650; }
+  .preview-controls button { margin-top: 10px; }
+  .preview-controls p { margin-top: 9px; font-size: 14px; color: #495866; }
+  .icon-preview { display: flex; gap: 11px; align-items: center; margin-top: 13px; padding-top: 12px; border-top: 1px solid #e3e7ed; }
+  .launcher-icon {
+    flex: 0 0 64px; height: 64px; border-radius: 16px;
+    background: #1c654f url(icon-variations-22-25-28.png) -166px -161px / 396px 237px no-repeat;
+  }
+  .icon-preview p { margin: 0; }
+  .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+  .sample {
+    text-align: left; border: 1px solid #d7dfe8; border-radius: 15px; color: #263342; background: #fbfcff;
+    padding: 13px 15px; display: grid; align-content: start; gap: 9px;
+  }
+  .sample:hover { border-color: #6c8399; }
+  .sample[aria-pressed=true] { border-color: #58738b; }
+  .sample-label { font: 650 14px/1.35 system-ui, sans-serif; color: #455769; }
+  .sample-title { font: 700 24px/1.2 var(--sample-font), sans-serif; overflow-wrap: anywhere; }
+  .sample-text { font: 400 16px/1.53 var(--sample-font), sans-serif; }
+  .colors { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .palette {
+    display: grid; gap: 7px; align-content: start; text-align: left;
+    border: 1px solid #c9d1da; border-radius: 17px; color: var(--accent); background: var(--background); padding: 12px;
+  }
+  .palette img { display: block; width: 100%; aspect-ratio: 2; object-fit: cover; border-radius: 10px; }
+  .palette strong { line-height: 1.23; }
+  .palette span { font-size: 13px; }
+  .palette .swatch { justify-self: start; background: var(--button); border-radius: 999px; padding: 4px 10px; font-weight: 650; }
+  @media (prefers-reduced-motion: no-preference) {
+    .phone, .read, .answer, .app-header button { transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease; }
+    .phone:has(.page > .reading) .page,
+    .page > :is(.quiz-screen, .waiting, .topic-screen) { animation: reveal 260ms cubic-bezier(.2, .75, .3, 1) both; }
+    .quiz-next, .hint:not(:empty) { animation: reveal 180ms ease-out both; }
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  }
+  @media (max-width: 760px) {
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .preview-content { grid-template-columns: minmax(0, 402px); }
+    .preview-controls { order: -1; }
+  }
+  @media (max-width: 475px) {
+    .gallery:not(.colors) { grid-template-columns: 1fr; }
+    .preview { padding: 12px; }
+    .phone { min-height: 0; }
+  }
+</style>
+<main class="preview">
+  <nav class="preview-nav" aria-label="Предпросмотр">
+    <h1>Психология на день · Светлый</h1>
+    <button type="button" data-view="reading">Чтение</button>
+    <button type="button" data-view="quiz">Проверка</button>
+    <button type="button" data-view="colors">Оттенки</button>
+    <button type="button" data-view="fonts">Шрифты</button>
+  </nav>
+  <div id="preview"></div>
+</main>
+<script src="../assets/course.js"></script>
+<script src="reading-sample.js"></script>
+<script>
+  const palettes = [
+    ["Небесный", "#f4f8fc", "#e8f1fa", "#d7e8fa", "#244663"],
+    ["Розовый", "#fdf6f8", "#f8eaf0", "#f0dce7", "#633b52"],
+    ["Шалфейный", "#f4f8f4", "#e6f0e7", "#d6e7d9", "#365544"],
+    ["Абрикосовый", "#fff8f2", "#faeee1", "#f4e0c9", "#65452e"],
+    ["Сиреневый", "#f9f6fc", "#f0e9f9", "#e6dbf3", "#52406c"],
+    ["Овсяный", "#fbf8f1", "#f5efe1", "#ece1ca", "#5d4c36"],
+    ["Мятный", "#f3f9f8", "#e4f1ee", "#d2e9e2", "#2e5550"]
+  ];
+  const fonts = ["Manrope", "Golos Text", "Nunito", "Lora", "Literata"];
+  const sizes = ["85%", "95%", "100%", "115%", "130%"];
+  const readingExample = { ...topics[0], ...compassionPreview };
+  const quizProgress = new Map();
+  const nav = [...document.querySelectorAll("[data-view]")];
+  const preview = document.querySelector("#preview");
+  const params = new URLSearchParams(location.search);
+  const requestedDay = Number(params.get("day")) - 1;
+  let currentDay = Number.isInteger(requestedDay) && palettes[requestedDay] ? requestedDay : 0;
+  let font = fonts.includes(params.get("font")) ? params.get("font") : "Literata";
+  let size = 2;
+  let settingsOpen = false;
+  const initialView = params.get("view");
+
+  function applyPalette(element, index) {
+    const [, background, wash, button, accent] = palettes[index];
+    for (const [property, value] of Object.entries({ background, wash, button, accent })) {
+      element.style.setProperty("--" + property, value);
+    }
+  }
+
+  function imageFor(index) {
+    const image = document.createElement("img");
+    image.src = "../assets/day-" + (index + 1) + ".png";
+    image.alt = topics[index].alt;
+    return image;
+  }
+
+  function add(parent, tag, text, className) {
+    const item = document.createElement(tag);
+    if (text) item.textContent = text;
+    if (className) item.className = className;
+    parent.append(item);
+    return item;
+  }
+
+  function createButton(parent, text, action, className) {
+    const control = add(parent, "button", text, className);
+    control.type = "button";
+    control.addEventListener("click", action);
+    return control;
+  }
+
+  function renderColors() {
+    const list = add(preview, "div", "", "gallery colors");
+    palettes.forEach(([name], index) => {
+      const tile = createButton(list, "", () => {
+        currentDay = index;
+        show("reading");
+      }, "palette");
+      applyPalette(tile, index);
+      const image = imageFor(index);
+      image.alt = "";
+      tile.append(image);
+      add(tile, "strong", topics[index].title);
+      add(tile, "span", name, "swatch");
+    });
+  }
+
+  function renderFonts() {
+    const list = add(preview, "div", "", "gallery");
+    fonts.forEach((name, index) => {
+      const sample = createButton(list, "", () => {
+        font = name;
+        show("reading");
+      }, "sample");
+      sample.style.setProperty("--sample-font", name);
+      sample.setAttribute("aria-pressed", String(name === font));
+      add(sample, "span", (index + 1) + ". " + name, "sample-label");
+      add(sample, "strong", readingExample.title, "sample-title");
+      add(sample, "span", readingExample.definition, "sample-text");
+    });
+  }
+
+  function readExample(page) {
+    const topic = currentDay === 0 ? readingExample : topics[currentDay];
+    const article = add(page, "article", "", "reading");
+    add(article, "h2", topic.title, "headline");
+    add(article, "p", topic.definition, "definition");
+    const image = imageFor(currentDay);
+    image.className = "cover";
+    article.append(image);
+    const sections = topic.sections ?? [{ paragraphs: topic.body }];
+    for (const section of sections) {
+      const group = add(article, "section", "", "reading-section");
+      if (section.title) add(group, "h3", section.title);
+      for (const paragraph of section.paragraphs) add(group, "p", paragraph);
+    }
+    const reflection = add(article, "aside", "", "reflection");
+    add(reflection, "b", "Вспомни свой пример");
+    add(reflection, "p", topic.reflection);
+    createButton(article, "Прочитано", () => {
+      show("waiting");
+      window.scrollTo(0, 0);
+    }, "read");
+  }
+
+  function renderQuiz(page, focus = false) {
+    const nextTopic = currentDay || 1;
+    const questions = quizzes[nextTopic];
+    const step = quizProgress.get(nextTopic) ?? 0;
+    const screen = add(page, "section", "", "quiz-screen");
+    if (step >= questions.length) {
+      const title = add(screen, "h2", "Проверка пройдена", "headline question");
+      createButton(screen, "Открыть тему", () => {
+        currentDay = nextTopic;
+        show("reading");
+      }, "read quiz-next");
+      createButton(screen, "Пройти ещё раз", () => {
+        quizProgress.delete(nextTopic);
+        page.replaceChildren();
+        renderQuiz(page, true);
+      }, "topic");
+      if (focus) {
+        title.tabIndex = -1;
+        title.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    const [question, choices, answer, hint] = questions[step];
+    add(screen, "p", "Вопрос " + (step + 1) + " из " + questions.length, "quiz-step");
+    const title = add(screen, "h2", question, "headline question");
+    const buttons = choices.map((choice, index) => {
+      const item = createButton(screen, choice, () => {
+        buttons.forEach(button => button.setAttribute("aria-pressed", String(button === item)));
+        feedback.textContent = index === answer ? "Верно." : hint;
+        if (index !== answer) return;
+        quizProgress.set(nextTopic, step + 1);
+        buttons.forEach(button => { button.disabled = true; });
+        const next = createButton(screen, step + 1 === questions.length ? "Открыть тему" : "Дальше", () => {
+          if (step + 1 === questions.length) {
+            currentDay = nextTopic;
+            show("reading");
+          } else {
+            page.replaceChildren();
+            renderQuiz(page, true);
+          }
+        }, "read quiz-next");
+        next.focus({ preventScroll: true });
+      }, "answer");
+      item.setAttribute("aria-pressed", "false");
+      return item;
+    });
+    const feedback = add(screen, "p", "", "hint");
+    feedback.setAttribute("role", "status");
+    if (focus) {
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
+  }
+
+  function renderPhone(view) {
+    const grid = add(preview, "div", "", "preview-content");
+    const phone = add(grid, "section", "", "phone");
+    applyPalette(phone, currentDay);
+    phone.style.setProperty("--reading-font", font);
+    phone.style.setProperty("--scale", parseInt(sizes[size], 10) / 100);
+    const header = add(phone, "header", "", "app-header");
+    createButton(header, view === "topics" ? "Читать" : "Темы", () => show(view === "topics" ? "reading" : "topics"));
+    const settings = createButton(header, "Аа", () => {
+      settingsOpen = !settingsOpen;
+      panel.hidden = !settingsOpen;
+      settings.setAttribute("aria-expanded", String(settingsOpen));
+    });
+    settings.setAttribute("aria-label", "Шрифт и размер текста");
+    settings.setAttribute("aria-expanded", String(settingsOpen));
+    const panel = add(phone, "div", "", "settings");
+    panel.hidden = !settingsOpen;
+    const fontLabel = add(panel, "label", "Шрифт");
+    fontLabel.htmlFor = "reading-font";
+    const fontSelect = add(panel, "select");
+    fontSelect.id = "reading-font";
+    fonts.forEach(name => add(fontSelect, "option", name));
+    fontSelect.value = font;
+    fontSelect.addEventListener("change", () => {
+      font = fontSelect.value;
+      phone.style.setProperty("--reading-font", font);
+    });
+    const sizeLabel = add(panel, "label", "Размер текста");
+    sizeLabel.htmlFor = "reading-size";
+    const sizeOutput = add(sizeLabel, "output", sizes[size]);
+    const sizeInput = add(panel, "input");
+    Object.assign(sizeInput, { id: "reading-size", type: "range", min: "0", max: "4", value: size });
+    sizeInput.setAttribute("aria-valuetext", sizes[size]);
+    sizeInput.addEventListener("input", () => {
+      size = Number(sizeInput.value);
+      sizeOutput.textContent = sizes[size];
+      sizeInput.setAttribute("aria-valuetext", sizes[size]);
+      phone.style.setProperty("--scale", parseInt(sizes[size], 10) / 100);
+    });
+    const page = add(phone, "div", "", "page");
+    if (view === "quiz") renderQuiz(page);
+    else if (view === "topics") {
+      const list = add(page, "section", "", "topic-screen");
+      add(list, "h2", "Все темы", "headline topics-title");
+      topics.forEach((topic, index) => createButton(list, topic.title, () => {
+        currentDay = index;
+        show("reading");
+      }, "topic"));
+    } else if (view === "waiting") {
+      const waiting = add(page, "div", "", "waiting");
+      add(waiting, "h2", "Продолжим завтра", "headline");
+      add(waiting, "p", "Перед новой темой будут три вопроса по прочитанному.");
+    } else readExample(page);
+
+    const controls = add(grid, "aside", "", "preview-controls");
+    const label = add(controls, "label", "Тема в предпросмотре");
+    label.htmlFor = "day-preview";
+    const select = add(controls, "select");
+    select.id = "day-preview";
+    topics.forEach((topic, index) => {
+      const option = add(select, "option", topic.title);
+      option.value = index;
+    });
+    select.value = currentDay;
+    select.addEventListener("change", () => {
+      currentDay = Number(select.value);
+      show(view);
+      document.querySelector("#day-preview").focus();
+    });
+    add(controls, "p", "«Аа» открывает настройки шрифта и размера текста.");
+    const icon = add(controls, "div", "", "icon-preview");
+    const picture = add(icon, "span", "", "launcher-icon");
+    picture.setAttribute("role", "img");
+    picture.setAttribute("aria-label", "Зелёная иконка с портретом мужчины в очках");
+    add(icon, "p", "Выбранная иконка 28C");
+  }
+
+  function show(view) {
+    preview.replaceChildren();
+    nav.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.view === view)));
+    if (view === "colors") renderColors();
+    else if (view === "fonts") renderFonts();
+    else renderPhone(view);
+  }
+
+  nav.forEach(button => button.addEventListener("click", () => show(button.dataset.view)));
+  show(nav.some(button => button.dataset.view === initialView) ? initialView : "reading");
+</script>
+</html>

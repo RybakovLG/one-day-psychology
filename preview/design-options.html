@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Психология на день</title>
+  <style>
+    @font-face {
+      font-family: Literata;
+      src: url("fonts/literata.ttf") format("truetype");
+      font-weight: 200 900;
+      font-display: swap;
+    }
+    :root {
+      --bg: #f4f8ff;
+      --ink: #182e45;
+      --muted: #415a75;
+      --accent: #28578a;
+      --surface: #e2edf9;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    h1, h2, h3, p, ol { margin: 0; }
+    button {
+      min-height: 44px;
+      border: 0;
+      border-radius: 8px;
+      color: inherit;
+      background: var(--surface);
+      font: inherit;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .45; cursor: default; }
+    button:focus-visible, [tabindex="-1"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .reader {
+      --scale: 1;
+      width: min(100% - 32px, 580px);
+      margin-inline: auto;
+      padding-block: 20px 44px;
+      font: 400 calc(16px * var(--scale))/1.65 Literata, Georgia, serif;
+    }
+    .app-header { margin-bottom: 25px; font: 600 14px/1.3 system-ui, sans-serif; }
+    .app-header h1 { font: inherit; color: var(--muted); margin-bottom: 10px; }
+    .toolbar { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+    .view-picker, .size-control { display: flex; gap: 4px; }
+    .view-picker button { padding: 0 8px; background: transparent; }
+    .view-picker button[aria-pressed="true"] { background: var(--surface); color: var(--accent); }
+    .size-control button { min-width: 44px; font-size: 20px; }
+    .headline {
+      font-size: 1.85em;
+      font-weight: 620;
+      line-height: 1.16;
+      letter-spacing: -.035em;
+      overflow-wrap: anywhere;
+      margin-bottom: 12px;
+    }
+    .lead { color: var(--muted); }
+    .reading > * + * { margin-top: 16px; }
+    .reading .headline { margin-top: 0; }
+    .reading .lead { margin-top: 0; }
+    .cover {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 2;
+      object-fit: cover;
+      object-position: center 49%;
+      border-radius: 8px;
+    }
+    .lesson-text p + p { margin-top: 1em; }
+    .reflection h3, .question h3 { font: inherit; font-weight: 650; margin-bottom: 6px; }
+    .action { background: var(--accent); color: #fff; font-weight: 650; padding: 8px 14px; }
+    .answer, .topic-button { display: block; width: 100%; padding: 8px 12px; text-align: left; }
+    .answer[aria-pressed="true"] { background: var(--accent); color: #fff; }
+    .question-list { display: grid; gap: 18px; }
+    .question { min-width: 0; border: 0; margin: 0; padding: 0; }
+    .answers { display: grid; gap: 6px; }
+    .feedback { color: var(--muted); }
+    .feedback:not(:empty) { margin-top: 8px; }
+    .topic-list { list-style: none; display: grid; gap: 8px; padding: 0; }
+    .topic-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding-inline: 12px;
+    }
+    .topic-row span { color: var(--muted); font-size: .78em; }
+    @media (hover: hover) {
+      button:not(:disabled):hover { filter: brightness(.94); }
+      .view-picker button:not(:disabled):hover { background: var(--surface); }
+    }
+    @media (max-width: 350px) {
+      .reader { width: calc(100% - 24px); }
+      .view-picker button { padding-inline: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="reader">
+    <header class="app-header">
+      <h1>Психология на день</h1>
+      <div class="toolbar">
+        <nav class="view-picker" aria-label="Экраны приложения">
+          <button type="button" data-view="reading">Чтение</button>
+          <button type="button" data-view="quiz">Проверка</button>
+          <button type="button" data-view="topics">Темы</button>
+        </nav>
+        <div class="size-control" role="group" aria-label="Размер текста">
+          <button type="button" id="smaller" aria-label="Уменьшить текст">−</button>
+          <button type="button" id="larger" aria-label="Увеличить текст">+</button>
+        </div>
+      </div>
+    </header>
+    <div class="page" id="reading" data-screen>
+      <article class="reading">
+        <h2 class="headline" tabindex="-1">Самосострадание</h2>
+        <p class="lead">Когда ошибаешься, с собой легко заговорить резче, чем с другом. Самосострадание начинается с того, что ты замечаешь, как тебе сейчас, и обращаешься с собой чуть мягче.</p>
+        <img class="cover" src="../assets/day-1.png" alt="Женщина заметила пролитый чай и остановилась.">
+        <div class="lesson-text">
+          <p>Допустим, ты отправил коллеге приглашение на вторник вместо четверга. Через десять минут он ответил, что придёт, и только тогда ты заметил ошибку. Пока в голове крутится «Я всё порчу», ты пишешь длинное объяснение, перечитываешь и стираешь его. В пустом поле мигает курсор.</p>
+          <p>Вспоминается, как недавно друг показал тебе похожую переписку. Он записался на просмотр квартиры, перепутал время и пришёл, когда хозяин уже ушёл. «Со мной всегда так», сказал он. Ты узнал эту фразу. Недавно ты сам сказал её другу, когда рассказал ему про один неприятный вечер.</p>
+          <p>В тот вечер ты резко ответил близкому человеку на обычный вопрос. Потом стоял у окна с чашкой чая и подбирал слова. Объяснить, как вымотал рабочий день, было проще, чем признать, что ты повысил голос. Через несколько минут ты вернулся и сказал: «Прости, что я так ответил. Ты просто спросил, во сколько я приду».</p>
+          <p>Он попросил несколько минут, чтобы закончить свои дела. Пока ты ждал, чай успел остыть. Когда вы снова сели рядом, оказалось, что он уже начал готовить ужин и хотел понять, ждать ли тебя. Вы договорились, что в следующий раз ты напишешь заранее, если задержишься. Тебе всё ещё было неловко за свой тон, а разговор уже дошёл до того, что вы могли сделать.</p>
+          <p>Другу ты предложил написать хозяину квартиры. Он так и сделал: объяснил, что перепутал время, и спросил, можно ли прийти на следующий день. Хозяин согласился. Пока друг ставил напоминание в календаре, ты заметил, как естественно было помочь ему разобраться. Ты и не подумал сказать ему, что он вечно всё путает.</p>
+          <p>Курсор всё ещё мигает в переписке с коллегой. Теперь можно написать: «Перепутал день. Встреча в четверг в 11:00. Ты сможешь?» Остальное зависит от его ответа. Если коллега уже поменял планы, вы подберёте другое время. А если неловкость задержится, у тебя всё равно будет сделано то, ради чего ты открыл переписку.</p>
+          <p>Когда станет спокойнее, можно проверить, откуда в черновике взялся вторник. Возможно, дату переносили несколько раз. Тогда перед следующей отправкой хватит одной привычки: сначала взглянуть в календарь. Уже сейчас можно обойтись без обещания никогда больше не ошибаться.</p>
+        </div>
+        <aside class="reflection">
+          <h3>Вспомни свой пример</h3>
+          <p>Вспомни небольшой недавний промах. Что произошло? Что бы ты сказал другу на своём месте? Если ещё можно что-то исправить, выбери один шаг.</p>
+        </aside>
+        <button class="action" type="button" data-open="waiting">Прочитано</button>
+      </article>
+    </div>
+    <div class="page" id="quiz" data-screen hidden>
+      <h2 class="headline" tabindex="-1">Проверка по теме</h2>
+      <div class="question-list"></div>
+    </div>
+    <div class="page" id="topics" data-screen hidden>
+      <h2 class="headline" tabindex="-1">Все темы</h2>
+      <ol class="topic-list"></ol>
+    </div>
+    <div class="page" id="waiting" data-screen hidden>
+      <h2 class="headline" tabindex="-1">Продолжим завтра</h2>
+      <p>Завтра ответишь на три вопроса и откроешь следующую тему.</p>
+    </div>
+  </main>
+
+  <script src="../assets/course.js"></script>
+  <script>
+    const reader = document.querySelector(".reader");
+    const viewButtons = [...document.querySelectorAll("[data-view]")];
+    const screens = [...document.querySelectorAll("[data-screen]")];
+    const smaller = document.querySelector("#smaller");
+    const larger = document.querySelector("#larger");
+    const scales = [0.85, 0.95, 1, 1.15, 1.3, 1.5];
+    let sizeIndex = 2;
+
+    function setSize() {
+      reader.style.setProperty("--scale", scales[sizeIndex]);
+      smaller.disabled = sizeIndex === 0;
+      larger.disabled = sizeIndex === scales.length - 1;
+    }
+
+    smaller.addEventListener("click", () => { sizeIndex--; setSize(); });
+    larger.addEventListener("click", () => { sizeIndex++; setSize(); });
+
+    function showView(view, focus = false) {
+      for (const screen of screens) screen.hidden = screen.id !== view;
+      for (const button of viewButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.view === view));
+      }
+      if (focus) document.getElementById(view).querySelector("h2").focus();
+    }
+
+    for (const button of viewButtons) {
+      button.addEventListener("click", () => showView(button.dataset.view, true));
+    }
+    reader.addEventListener("click", event => {
+      const button = event.target.closest("[data-open]");
+      if (button) showView(button.dataset.open, true);
+    });
+
+    const questionList = document.querySelector(".question-list");
+    for (const [index, [question, choices, correct, hint]] of quizzes[1].entries()) {
+      const group = document.createElement("fieldset");
+      group.className = "question";
+      const heading = document.createElement("h3");
+      heading.textContent = question;
+      heading.id = "question-" + (index + 1);
+      group.setAttribute("aria-labelledby", heading.id);
+      const answers = document.createElement("div");
+      answers.className = "answers";
+      const feedback = document.createElement("p");
+      feedback.className = "feedback";
+      feedback.setAttribute("role", "status");
+      for (const [choiceIndex, choice] of choices.entries()) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer";
+        button.setAttribute("aria-pressed", "false");
+        button.textContent = choice;
+        button.addEventListener("click", () => {
+          for (const option of answers.children) {
+            option.setAttribute("aria-pressed", String(option === button));
+          }
+          feedback.textContent = choiceIndex === correct ? "Верно." : hint;
+        });
+        answers.append(button);
+      }
+      group.append(heading, answers, feedback);
+      questionList.append(group);
+    }
+
+    const topicList = document.querySelector(".topic-list");
+    for (const [index, topic] of topics.entries()) {
+      const row = document.createElement("li");
+      if (index === 0) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "topic-button";
+        button.dataset.open = "reading";
+        button.textContent = topic.title;
+        row.append(button);
+      } else {
+        row.className = "topic-row";
+        const status = document.createElement("span");
+        status.textContent = "Закрыто";
+        row.append(topic.title, status);
+      }
+      topicList.append(row);
+    }
+
+    const parameters = new URLSearchParams(location.search);
+    const requestedView = viewButtons.find(button => button.dataset.view === parameters.get("view"));
+    showView(requestedView?.dataset.view || "reading");
+    setSize();
+  </script>
+</body>
+</html>

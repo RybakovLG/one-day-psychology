@@ -1,0 +1,4 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/launcher_28c_background" />
+    <foreground android:drawable="@drawable/launcher_28c_art" />
+</adaptive-icon>

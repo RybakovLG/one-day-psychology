@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru" data-tone="1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вариации «Волны» · Психология на день</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/app-presentation.css">
+  <link rel="stylesheet" href="../assets/wave-masks.css">
+  <style>
+    body { width: min(100% - 20px, 1060px); padding-top: clamp(18px, 4vw, 48px); }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); margin-bottom: 12px; }
+    label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    select {
+      min-height: 48px;
+      max-width: 100%;
+      padding: 5px 14px;
+      border: 0;
+      border-radius: 12px;
+      color: var(--ink);
+      background: var(--tone-surface, var(--sky-surface));
+      font: inherit;
+    }
+    select:focus-visible { outline: 2px solid var(--tone-accent, var(--sky-accent)); outline-offset: 3px; }
+    .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 16px; margin-top: 24px; }
+    figure { min-width: 0; margin: 0; }
+    figcaption { margin-top: 10px; }
+    .wave-sample { display: block; width: 100%; height: auto; }
+    @media (max-width: 660px) { .gallery { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+  <script defer src="../assets/course.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Вариации «Волны»</h1>
+    <label>Иллюстрация <select id="illustration"></select></label>
+    <div class="gallery">
+      <figure>
+        <img class="wave-sample" data-wave="1" src="../assets/day-1.png" width="1536" height="1024" alt="Женщина у стола с пролитым чаем">
+        <figcaption><label>Маска <select data-selected="1" aria-label="Маска первого изображения"></select></label></figcaption>
+      </figure>
+      <figure>
+        <img class="wave-sample" data-wave="2" src="../assets/day-1.png" width="1536" height="1024" alt="Женщина у стола с пролитым чаем">
+        <figcaption><label>Маска <select data-selected="2" aria-label="Маска второго изображения"></select></label></figcaption>
+      </figure>
+      <figure>
+        <img class="wave-sample" data-wave="3" src="../assets/day-1.png" width="1536" height="1024" alt="Женщина у стола с пролитым чаем">
+        <figcaption><label>Маска <select data-selected="3" aria-label="Маска третьего изображения"></select></label></figcaption>
+      </figure>
+    </div>
+  </main>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const picker = document.getElementById("illustration");
+      const pictures = [...document.querySelectorAll(".wave-sample")];
+      const masks = [...document.querySelectorAll("[data-selected]")];
+      for (const [index, topic] of topics.entries()) {
+        picker.add(new Option(topic.title, String(index)));
+        for (const select of masks) select.add(new Option(String(index + 1)));
+      }
+      for (const [index, select] of masks.entries()) {
+        select.value = select.dataset.selected;
+        select.addEventListener("change", () => { pictures[index].dataset.wave = select.value; });
+      }
+      picker.addEventListener("change", () => {
+        const index = Number(picker.value);
+        document.documentElement.dataset.tone = String(index + 1);
+        for (const picture of pictures) {
+          picture.src = `../assets/day-${index + 1}.png`;
+          picture.alt = topics[index].alt;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

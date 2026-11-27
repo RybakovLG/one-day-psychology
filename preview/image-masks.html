@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru" data-tone="1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Маски иллюстраций · Психология на день</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/app-presentation.css">
+  <style>
+    body { width: min(100% - 20px, 1040px); padding-top: clamp(18px, 4vw, 48px); }
+    .intro { margin-bottom: 24px; }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); margin-bottom: 12px; }
+    .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
+    .filters label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    select {
+      min-height: 48px;
+      max-width: min(100%, 290px);
+      padding: 5px 14px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--sky-surface);
+      color: var(--ink);
+      font: inherit;
+    }
+    input { width: 18px; height: 18px; margin: 0; accent-color: var(--sky-accent); }
+    label:has(input) { min-height: 48px; cursor: pointer; }
+    :is(select, input):focus-visible { outline: 2px solid var(--sky-accent); outline-offset: 3px; }
+    .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 18px; }
+    figure { margin: 0; min-width: 0; }
+    figcaption { margin-top: 9px; font-weight: 620; }
+    .sample { display: block; width: 100%; height: auto; }
+    .sample { border-radius: var(--fallback); clip-path: var(--contour); }
+    @supports (clip-path: shape(from 0 0, line to 100% 100%, close)) {
+      .sample { border-radius: 0; }
+    }
+    .gallery[data-unmasked] .sample { border-radius: 0; clip-path: none; }
+
+    .soft {
+      --fallback: 3% 4% 7% 2% / 5% 6% 8% 4%;
+      --contour: shape(from 39% 0%,
+        curve to 96% 2% with 59% 0% / 88% 0%,
+        curve to 100% 43% with 99% 4% / 100% 25%,
+        curve to 94% 97% with 100% 75% / 99% 94%,
+        curve to 44% 100% with 85% 99% / 64% 100%,
+        curve to 2% 97% with 24% 100% / 7% 99%,
+        curve to 0% 51% with 1% 94% / 0% 70%,
+        curve to 3% 3% with 0% 29% / 0% 9%,
+        curve to 39% 0% with 6% 0% / 23% 0%, close);
+    }
+    .corner {
+      --fallback: 16% 3% 5% 3% / 20% 6% 8% 5%;
+      --contour: shape(from 34% 0%,
+        curve to 97% 2% with 56% 0% / 91% 0%,
+        curve to 100% 45% with 100% 4% / 100% 25%,
+        curve to 95% 97% with 100% 77% / 100% 95%,
+        curve to 45% 100% with 85% 99% / 66% 100%,
+        curve to 3% 96% with 24% 100% / 8% 99%,
+        curve to 0% 50% with 0% 93% / 0% 67%,
+        curve to 10% 10% with 0% 32% / 4% 16%,
+        curve to 34% 0% with 15% 4% / 23% 1%, close);
+    }
+    .wave {
+      --fallback: 4% 10% 4% 6% / 7% 9% 8% 10%;
+      --contour: shape(from 25% 1%,
+        curve to 59% 4% with 37% 1% / 47% 5%,
+        curve to 93% 1% with 74% 3% / 82% 0%,
+        curve to 100% 43% with 98% 2% / 100% 23%,
+        curve to 97% 92% with 100% 64% / 100% 86%,
+        curve to 68% 99% with 93% 98% / 80% 100%,
+        curve to 30% 96% with 55% 98% / 43% 95%,
+        curve to 5% 98% with 18% 96% / 10% 99%,
+        curve to 0% 52% with 1% 97% / 0% 74%,
+        curve to 4% 5% with 0% 30% / 1% 11%,
+        curve to 25% 1% with 8% 0% / 17% 1%, close);
+    }
+    .slope {
+      --fallback: 4% 10% 6% 9% / 6% 15% 9% 12%;
+      --contour: shape(from 15% 1%,
+        curve to 93% 8% with 39% 0% / 73% 3%,
+        curve to 100% 53% with 99% 10% / 100% 29%,
+        curve to 94% 98% with 100% 76% / 99% 96%,
+        curve to 38% 99% with 83% 100% / 59% 100%,
+        curve to 5% 94% with 19% 98% / 10% 95%,
+        curve to 0% 52% with 1% 92% / 0% 73%,
+        curve to 3% 7% with 0% 29% / 0% 12%,
+        curve to 15% 1% with 5% 2% / 9% 1%, close);
+    }
+    .arc {
+      --fallback: 5% 3% 21% 4% / 8% 5% 26% 7%;
+      --contour: shape(from 37% 0%,
+        curve to 97% 3% with 58% 0% / 92% 0%,
+        curve to 100% 43% with 100% 6% / 100% 26%,
+        curve to 90% 87% with 100% 60% / 97% 78%,
+        curve to 52% 100% with 81% 98% / 65% 100%,
+        curve to 3% 96% with 34% 100% / 7% 99%,
+        curve to 0% 51% with 0% 93% / 0% 70%,
+        curve to 5% 4% with 0% 29% / 1% 8%,
+        curve to 37% 0% with 9% 0% / 22% 0%, close);
+    }
+
+    @media (max-width: 820px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 490px) { .gallery { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+  <script defer src="../assets/course.js"></script>
+</head>
+<body>
+  <main>
+    <div class="intro">
+      <h1>Маски иллюстраций</h1>
+      <div class="filters">
+        <label>Иллюстрация <select id="illustration"></select></label>
+        <label><input id="original" type="checkbox"> Показать без масок</label>
+      </div>
+    </div>
+    <div class="gallery">
+      <figure><img class="sample soft" src="../assets/day-1.png" width="1536" height="1024" alt="Женщина у стола с пролитым чаем"><figcaption>1. Мягкий край</figcaption></figure>
+      <figure><img class="sample corner" src="../assets/day-1.png" width="1536" height="1024" alt="Женщина у стола с пролитым чаем"><figcaption>2. Скругление слева</figcaption></figure>
+      <figure><img class="sample wave" src="../assets/day-1.png" width="1536" height="1024" alt="Женщина у стола с пролитым чаем"><figcaption>3. Волна</figcaption></figure>
+      <figure><img class="sample slope" src="../assets/day-1.png" width="1536" height="1024" alt="Женщина у стола с пролитым чаем"><figcaption>4. Лёгкий наклон</figcaption></figure>
+      <figure><img class="sample arc" src="../assets/day-1.png" width="1536" height="1024" alt="Женщина у стола с пролитым чаем"><figcaption>5. Дуга справа</figcaption></figure>
+    </div>
+  </main>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const picker = document.getElementById("illustration");
+      const gallery = document.querySelector(".gallery");
+      for (const [index, topic] of topics.entries()) picker.add(new Option(topic.title, String(index)));
+      picker.addEventListener("change", () => {
+        const index = Number(picker.value);
+        document.documentElement.dataset.tone = String(index + 1);
+        for (const picture of gallery.querySelectorAll("img")) {
+          picture.src = `../assets/day-${index + 1}.png`;
+          picture.alt = topics[index].alt;
+        }
+      });
+      document.getElementById("original").addEventListener("change", event => {
+        gallery.toggleAttribute("data-unmasked", event.target.checked);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+:root[data-tone="1"], [data-wave="1"] { --wave-top: var(--day-1-top, 59%); --wave-bottom: var(--day-1-bottom, 30%); }
+:root[data-tone="2"], [data-wave="2"] { --wave-top: var(--day-2-top, 38%); --wave-bottom: var(--day-2-bottom, 62%); }
+:root[data-tone="3"], [data-wave="3"] { --wave-top: var(--day-3-top, 70%); --wave-bottom: var(--day-3-bottom, 47%); }
+:root[data-tone="4"], [data-wave="4"] { --wave-top: var(--day-4-top, 47%); --wave-bottom: var(--day-4-bottom, 25%); }
+:root[data-tone="5"], [data-wave="5"] { --wave-top: var(--day-5-top, 65%); --wave-bottom: var(--day-5-bottom, 56%); }
+:root[data-tone="6"], [data-wave="6"] { --wave-top: var(--day-6-top, 52%); --wave-bottom: var(--day-6-bottom, 41%); }
+:root[data-tone="7"], [data-wave="7"] { --wave-top: var(--day-7-top, 44%); --wave-bottom: var(--day-7-bottom, 68%); }
+
+.cover, .camera-crop, .wave-sample {
+  border-radius: 3% 4% 3% 3% / 4% 5% 4% 5%;
+}
+
+@supports (clip-path: shape(from 0 0, line to 100% 100%, close)) {
+  .cover, .camera-crop, .wave-sample {
+    border-radius: 0;
+    clip-path: shape(
+      from 16% calc(.5% * var(--mask-amplitude, 1)),
+      curve to var(--wave-top, 59%) calc(2% * var(--mask-amplitude, 1)) with calc(var(--wave-top, 59%) - 24%) calc(.5% * var(--mask-amplitude, 1)) / calc(var(--wave-top, 59%) - 12%) calc(2.5% * var(--mask-amplitude, 1)),
+      curve to 96% calc(.5% * var(--mask-amplitude, 1)) with calc(var(--wave-top, 59%) + 9%) calc(1.5% * var(--mask-amplitude, 1)) / 91% 0%,
+      curve to 100% 43% with calc(100% - 1% * var(--mask-amplitude, 1)) 1% / 100% 23%,
+      curve to calc(100% - 1.5% * var(--mask-amplitude, 1)) 96% with 100% 64% / 100% 93%,
+      curve to 82% calc(100% - .5% * var(--mask-amplitude, 1)) with 97% 99% / 89% 100%,
+      curve to var(--wave-bottom, 30%) calc(100% - 2% * var(--mask-amplitude, 1)) with calc(var(--wave-bottom, 30%) + 16%) calc(100% - 1% * var(--mask-amplitude, 1)) / calc(var(--wave-bottom, 30%) + 9%) calc(100% - 2.5% * var(--mask-amplitude, 1)),
+      curve to 3% calc(100% - 1% * var(--mask-amplitude, 1)) with calc(var(--wave-bottom, 30%) - 10%) calc(100% - 2% * var(--mask-amplitude, 1)) / 11% calc(100% - .5% * var(--mask-amplitude, 1)),
+      curve to 0% 52% with calc(.5% * var(--mask-amplitude, 1)) 98.5% / 0% 74%,
+      curve to calc(2% * var(--mask-amplitude, 1)) 2.5% with 0% 30% / calc(.5% * var(--mask-amplitude, 1)) 5.5%,
+      curve to 16% calc(.5% * var(--mask-amplitude, 1)) with 4% 0% / 10% calc(.5% * var(--mask-amplitude, 1)),
+      close
+    );
+  }
+}
+
+:root[data-mask-off] :is(.cover, .camera-crop, .wave-sample) { border-radius: 0; clip-path: none; }

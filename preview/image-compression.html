@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сравнение форматов иллюстрации</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    body { width: min(100% - 24px, 1080px); padding-top: clamp(18px, 4vw, 44px); }
+    h1 { font-size: clamp(1.65rem, 4vw, 2.4rem); margin-bottom: 8px; }
+    .dimensions { margin-bottom: 14px; color: var(--muted); }
+    .controls, .control { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .controls { margin-bottom: 22px; gap: 10px 20px; }
+    select {
+      min-height: 48px;
+      max-width: 100%;
+      border: 0;
+      border-radius: 12px;
+      background: var(--sky-surface);
+      color: var(--ink);
+      font: inherit;
+      padding: 6px 12px;
+    }
+    select:focus-visible, a:focus-visible, .frame:focus-visible { outline: 2px solid var(--sky-accent); outline-offset: 3px; }
+    .comparison { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 14px; }
+    figure { margin: 0; min-width: 0; }
+    .frame { display: block; position: relative; overflow: hidden; aspect-ratio: 3 / 2; border-radius: 8px; }
+    .frame img { width: 100%; height: auto; display: block; }
+    .reference-layer { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+    [data-format] .frame:focus-visible .reference-layer { visibility: visible; }
+    @media (hover: hover) {
+      [data-format] .frame:hover .reference-layer { visibility: visible; }
+    }
+    .comparison[data-view="face"] { --x: 760px; --y: 240px; }
+    .comparison[data-view="cup"] { --x: 670px; --y: 790px; }
+    .comparison[data-view="leaves"] { --x: 1100px; --y: 245px; }
+    .comparison:not([data-view="full"]) .frame img {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1536px;
+      max-width: none;
+      height: 1024px;
+      transform: translate(calc(-1 * var(--x)), calc(-1 * var(--y)));
+    }
+    figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin-top: 8px; }
+    figcaption a { color: var(--sky-accent); font-weight: 650; text-underline-offset: 3px; }
+    figcaption span { white-space: nowrap; color: var(--muted); }
+    @media (max-width: 780px) { .comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Сравнение форматов</h1>
+    <p class="dimensions">Самосострадание · 1536 × 1024 px</p>
+    <div class="controls">
+      <label class="control">Качество
+        <select id="image-quality">
+          <option value="100" selected>100</option>
+          <option value="90">90</option>
+          <option value="80">80</option>
+          <option value="70">70</option>
+          <option value="60">60</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+      <label class="control">Участок для сравнения
+        <select id="image-detail">
+          <option value="full">Весь кадр</option>
+          <option value="face" selected>Лицо и волосы · 1:1</option>
+          <option value="cup">Чашка и ткань · 1:1</option>
+          <option value="leaves">Листья и фон · 1:1</option>
+        </select>
+      </label>
+    </div>
+    <div class="comparison" data-view="face">
+      <figure>
+        <div class="frame"><img id="original-image" src="../assets/day-1.png" width="1536" height="1024" alt="Исходная иллюстрация в PNG"></div>
+        <figcaption><a href="../assets/day-1.png">PNG, оригинал</a><span title="3 027 485 байт">3,03 МБ</span></figcaption>
+      </figure>
+      <figure data-format="jpg">
+        <div class="frame"><img width="1536" height="1024" alt="Та же иллюстрация в JPEG"></div>
+        <figcaption><a>JPEG</a><span></span></figcaption>
+      </figure>
+      <figure data-format="webp">
+        <div class="frame"><img width="1536" height="1024" alt="Та же иллюстрация в WebP"></div>
+        <figcaption><a>WebP</a><span></span></figcaption>
+      </figure>
+      <figure data-format="avif">
+        <div class="frame"><img width="1536" height="1024" alt="Та же иллюстрация в AVIF"></div>
+        <figcaption><a>AVIF</a><span></span></figcaption>
+      </figure>
+    </div>
+  </main>
+  <script src="image-compression/sample-sizes.js"></script>
+  <script>
+    const detail = document.getElementById("image-detail");
+    const quality = document.getElementById("image-quality");
+    const original = document.getElementById("original-image");
+    const comparison = document.querySelector(".comparison");
+    const variants = [...comparison.querySelectorAll("[data-format]")].map(figure => ({
+      format: figure.dataset.format,
+      image: figure.querySelector("img"),
+      link: figure.querySelector("a"),
+      size: figure.querySelector("figcaption span"),
+    }));
+    const integer = new Intl.NumberFormat("ru");
+    const decimal = new Intl.NumberFormat("ru", { maximumFractionDigits: 2 });
+
+    for (const { image } of variants) {
+      const frame = image.parentElement;
+      const layer = document.createElement("div");
+      layer.className = "reference-layer";
+      layer.setAttribute("aria-hidden", "true");
+      const reference = original.cloneNode();
+      reference.removeAttribute("id");
+      reference.alt = "";
+      layer.append(reference);
+      frame.append(layer);
+      frame.tabIndex = 0;
+    }
+
+    function updateVariants() {
+      const level = quality.value;
+      for (const { format, image, link, size } of variants) {
+        const path = `image-compression/day-1-q${level}.${format}`;
+        const bytes = sampleSizes[level][format];
+        image.src = link.href = path;
+        size.textContent = bytes >= 1_000_000 ? `${decimal.format(bytes / 1_000_000)} МБ` : `${integer.format(bytes / 1000)} КБ`;
+        size.title = `${integer.format(bytes)} байт`;
+      }
+    }
+
+    detail.addEventListener("change", () => { comparison.dataset.view = detail.value; });
+    quality.addEventListener("change", updateVariants);
+    updateVariants();
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru" data-app-loading>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>Психология на день</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="app-presentation.css">
+  <link rel="stylesheet" href="wave-masks.css">
+  <script defer src="course.js"></script>
+  <script defer src="launch-animation.js"></script>
+  <script defer src="image-camera.js"></script>
+  <script defer src="reading-scroll.js"></script>
+  <script defer src="experience-appearance.js"></script>
+  <script defer src="experience-preset.js"></script>
+  <script defer src="app-experience.js"></script>
+  <script defer src="reader.js"></script>
+</head>
+<body>
+  <div class="app-page">
+    <header>
+      <div class="app-heading">
+        <span>Психология на день</span>
+        <button id="about" type="button">О приложении</button>
+      </div>
+      <div class="toolbar">
+        <button id="days" type="button">Все темы</button>
+        <div class="text-size" role="group" aria-label="Размер текста">
+          <button id="smaller" type="button" aria-label="Уменьшить текст"></button>
+          <button id="larger" type="button" aria-label="Увеличить текст"></button>
+        </div>
+      </div>
+    </header>
+    <div id="announcement" class="visually-hidden" role="status"></div>
+    <main id="screen"></main>
+  </div>
+  <dialog id="startup-tip" class="preview-launch" aria-label="Короткий совет">
+    <div class="launch-backdrop" aria-hidden="true"></div>
+    <p class="startup-text"></p>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru" data-preview-loading>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="../assets/">
+  <title>Психология на день · предпросмотр</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="app-presentation.css">
+  <link rel="stylesheet" href="../preview/material.css">
+  <link rel="stylesheet" href="wave-masks.css">
+  <script defer src="course.js"></script>
+  <script defer src="launch-animation.js"></script>
+  <script defer src="image-camera.js"></script>
+  <script defer src="reading-scroll.js"></script>
+  <script defer src="experience-appearance.js"></script>
+  <script defer src="../preview/launch-settings.js"></script>
+  <script defer src="../preview/camera-settings.js"></script>
+  <script defer src="../preview/admin-settings.js"></script>
+  <script defer src="../preview/material.js"></script>
+  <script defer src="reader.js"></script>
+</head>
+<body>
+  <div class="app-page">
+    <aside class="preview-controls">
+      <label for="preview-screen">Экран предпросмотра</label>
+      <select id="preview-screen">
+        <option value="startup" selected>Запуск приложения</option>
+        <option value="today">Сегодня</option>
+        <option value="topics">Все темы</option>
+        <option value="reading">Чтение</option>
+        <option value="quiz">Проверка</option>
+        <option value="about">О приложении</option>
+        <option value="admin">Админ-панель</option>
+      </select>
+    </aside>
+    <header>
+      <div class="app-heading">
+        <span>Психология на день</span>
+        <button id="about" type="button">О приложении</button>
+      </div>
+      <div class="toolbar">
+        <button id="days" type="button">Все темы</button>
+        <div class="text-size" role="group" aria-label="Размер текста">
+          <button id="smaller" type="button" aria-label="Уменьшить текст"></button>
+          <button id="larger" type="button" aria-label="Увеличить текст"></button>
+        </div>
+      </div>
+    </header>
+    <div id="announcement" class="visually-hidden" role="status"></div>
+    <main id="screen"></main>
+    <main id="admin-settings" hidden>
+      <h1>Админ-панель</h1>
+      <div class="version-controls">
+        <label>Слот
+          <select id="admin-slot">
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+          </select>
+        </label>
+        <label>Название версии <input id="admin-name" maxlength="60" value="Версия 1"></label>
+        <button type="button" id="admin-load">Загрузить</button>
+        <button type="button" id="admin-activate">В сборку</button>
+        <button class="primary" type="button" id="admin-save">Сохранить для сборки</button>
+        <label class="admin-import">Импорт <input id="admin-import" type="file" accept=".json,application/json"></label>
+        <p id="admin-status" role="status"></p>
+      </div>
+      <details id="launch-settings" open>
+        <summary>Заставка</summary>
+        <form id="launch-form">
+          <div class="setting-actions">
+            <button type="submit">Запустить заставку</button>
+            <button type="reset">Сбросить заставку</button>
+          </div>
+          <fieldset data-launch-times><legend>Время</legend></fieldset>
+          <fieldset data-launch-type><legend>Размеры и положение текста</legend></fieldset>
+          <fieldset data-launch-motion><legend>Приближение и выход</legend></fieldset>
+        </form>
+      </details>
+      <details id="camera-settings" open>
+        <summary>Камера на иллюстрациях</summary>
+        <p class="meta">Коснись места в кадре, к которому хочешь приблизиться.</p>
+        <img id="camera-example" class="cover" src="day-1.avif" width="1536" height="1024" alt="Женщина у стола с пролитым чаем">
+        <form id="camera-form">
+          <fieldset><legend>Движение камеры</legend></fieldset>
+          <button type="reset">Сбросить камеру</button>
+        </form>
+      </details>
+      <form id="appearance-form">
+        <details open><summary>Чтение и переходы</summary><fieldset data-appearance="reading"></fieldset></details>
+        <details><summary>Цвета и маски семи тем</summary><div data-appearance="themes"></div></details>
+        <details><summary>Иллюстрации и ярлыки</summary><fieldset data-appearance="images"></fieldset></details>
+        <details><summary>Тексты заставки и «О приложении»</summary>
+          <label class="admin-copy">О приложении <textarea id="admin-about-copy" rows="7"></textarea></label>
+          <label class="admin-copy">Советы, по одному на строку <textarea id="admin-tip-copy" rows="12"></textarea></label>
+          <p class="meta" id="admin-tip-count"></p>
+        </details>
+      </form>
+    </main>
+  </div>
+  <dialog id="startup-tip" class="preview-launch" aria-label="Короткий совет">
+    <div class="launch-backdrop" aria-hidden="true"></div>
+    <p class="startup-text"></p>
+  </dialog>
+</body>
+</html>

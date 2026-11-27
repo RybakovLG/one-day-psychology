@@ -1,0 +1,7 @@
+/.signing/
+*.apk
+*.apk.idsig
+one-day-psychology-admin*.json
+one-day-psychology-preset*.json
+preview/.*-check.*
+preview/.*-fixture.json

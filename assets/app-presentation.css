@@ -1,0 +1,88 @@
+html[data-app-loading], html[data-preview-loading], html[data-launch-active] { background: #fff; }
+html:is([data-app-loading], [data-preview-loading]) .app-page { visibility: hidden; }
+html[data-launch-active] { overflow: hidden; }
+
+body {
+  width: min(100% - 2 * var(--app-gutter, 10px), 50% + 175px, var(--app-width, 620px));
+  line-height: var(--body-line-height, 1.75);
+}
+
+
+
+header { padding-block: 20px 34px; }
+.app-heading { margin-bottom: 8px; }
+.toolbar { gap: 12px; }
+main { padding-bottom: 56px; }
+#screen { touch-action: pan-x pinch-zoom; }
+h1 { margin-bottom: .86em; }
+h2 { margin-bottom: .9em; }
+p { margin-bottom: var(--paragraph-gap, 1.4em); }
+.meta { margin-bottom: .8em; }
+.reflection, .notice { margin-block: var(--section-gap, 2em); }
+.about-identity { margin-bottom: 1.8em; }
+.about-prose { font-style: var(--about-type-style, italic); }
+.day { min-height: 76px; }
+.day-list li + li { margin-top: 4px; }
+.answer { margin-bottom: 12px; }
+
+.cover, .camera-cover {
+  aspect-ratio: auto;
+  margin-block: var(--image-top, 28px) var(--image-bottom, 30px);
+}
+
+button.camera-cover {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: zoom-in;
+}
+button.camera-cover:not(:disabled):hover { filter: none; }
+.camera-crop { display: block; overflow: hidden; aspect-ratio: 3 / 2; }
+.camera-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+#startup-tip.preview-launch[open] {
+  isolation: isolate;
+  overflow: hidden;
+  padding-inline: var(--tip-padding, 12px);
+  background: transparent;
+  color: var(--startup-ink, var(--ink));
+  animation: none;
+}
+
+.launch-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--sky);
+}
+
+#startup-tip[open].preview-launch .startup-text {
+  max-width: min(var(--tip-width, 23ch), 100%);
+  font-style: var(--launch-type-style, italic);
+  font-size: var(--tip-size, 22px);
+  line-height: var(--tip-line-height, 1.48);
+  animation: none;
+}
+
+:root[data-neutral-text] { --ink: #182e45; --muted: #415a75; --startup-ink: #182e45; }
+
+html[data-launch-active] .app-page { opacity: 0; }
+
+html[data-launch-active] .app-page { transform-origin: 50% 0; }
+
+@supports (color: color-mix(in oklab, white, black)) {
+  :root {
+    --ink: color-mix(in oklab, var(--tone-accent, var(--sky-accent)) 67%, #101010);
+    --muted: color-mix(in oklab, var(--tone-accent, var(--sky-accent)) 88%, #303030);
+    --startup-ink: color-mix(in oklab, var(--sky-accent) 67%, #101010);
+  }
+}
