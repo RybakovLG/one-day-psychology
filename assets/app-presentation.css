@@ -1,5 +1,6 @@
-html[data-app-loading], html[data-preview-loading], html[data-launch-active] { background: #fff; }
+html[data-app-loading], html[data-preview-loading] { background: #fff; }
 html:is([data-app-loading], [data-preview-loading]) .app-page { visibility: hidden; }
+html { scrollbar-gutter: stable; }
 html[data-launch-active] { overflow: hidden; }
 
 body {
@@ -62,7 +63,8 @@ button.camera-cover:not(:disabled):hover { filter: none; }
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: var(--sky);
+  background: #fff;
+  opacity: 0;
 }
 
 #startup-tip[open].preview-launch .startup-text {
@@ -75,9 +77,10 @@ button.camera-cover:not(:disabled):hover { filter: none; }
 
 :root[data-neutral-text] { --ink: #182e45; --muted: #415a75; --startup-ink: #182e45; }
 
-html[data-launch-active] .app-page { opacity: 0; }
-
-html[data-launch-active] .app-page { transform-origin: 50% 0; }
+html[data-launch-active] .app-page {
+  opacity: 0;
+  transform-origin: 50% 0;
+}
 
 @supports (color: color-mix(in oklab, white, black)) {
   :root {

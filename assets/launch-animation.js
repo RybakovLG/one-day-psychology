@@ -30,6 +30,12 @@ function createLaunchAnimation({ root, page, dialog, varyAnimationTime }) {
     dialog.showModal();
 
     const animations = [];
+    const finish = () => {
+      dialog.close();
+      delete root.dataset.launchActive;
+      for (const animation of animations) animation.cancel();
+      onFinish();
+    };
     const transform = (x, y, percent) => `translate(${x}px, ${y}px) scale(${percent / 100})`;
     const initialTip = transform(config.tipX, config.tipY, config.startScale);
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -39,12 +45,13 @@ function createLaunchAnimation({ root, page, dialog, varyAnimationTime }) {
       const flyEasing = "cubic-bezier(.55, .02, .82, .42)";
       const addAnimation = (node, frames) => {
         const keyframes = frames.map(({ time, ...frame }) => ({ ...frame, offset: time / duration }));
-        animations.push(node.animate(keyframes, { duration, fill: "both" }));
+        const animation = node.animate(keyframes, { duration, fill: "both" });
+        animations.push(animation);
+        return animation;
       };
       addAnimation(dialog.querySelector(".launch-backdrop"), [
-        { time: 0, opacity: 0 },
-        { time: times.background, opacity: 1 },
-        { time: times.gap, opacity: 1 },
+        { time: 0, opacity: 1 },
+        { time: times.background, opacity: 0 },
         { time: duration, opacity: 0 },
       ]);
       addAnimation(text, [
@@ -62,20 +69,17 @@ function createLaunchAnimation({ root, page, dialog, varyAnimationTime }) {
         { time: times.fly, transform: fly },
         { time: duration, transform: fly },
       ]);
-      addAnimation(page, [
+      const arrival = addAnimation(page, [
         { time: 0, opacity: 0, transform: initialPage },
         { time: times.gap, opacity: 0, transform: initialPage, easing: "cubic-bezier(.2, .65, .35, 1)" },
         { time: duration, opacity: 1, transform: transform(0, 0, 100) },
       ]);
-    } else if (times.gap > times.fly) {
-      window.setTimeout(() => { text.hidden = true; }, duration - (times.gap - times.fly));
+      arrival.onfinish = finish;
+    } else {
+      if (times.gap > times.fly) {
+        window.setTimeout(() => { text.hidden = true; }, duration - (times.gap - times.fly));
+      }
+      window.setTimeout(finish, duration);
     }
-
-    window.setTimeout(() => {
-      dialog.close();
-      delete root.dataset.launchActive;
-      for (const animation of animations) animation.cancel();
-      onFinish();
-    }, duration);
   };
 }
